@@ -1,76 +1,115 @@
-# RAG 2.0
 
-Build a deployed RAG app that answers questions from your own lecture YouTube playlist.
+# RewindAI – RAG-Based Lecture Q&A System
 
-## Stack
+**Ask questions about YouTube lectures and get context-aware answers using Retrieval-Augmented Generation (RAG).**
 
-| Layer | Choice |
+## About the Project
+
+RewindAI is a Retrieval-Augmented Generation (RAG) application that allows users to interact with educational video content through natural-language questions.
+
+Users can load YouTube playlists, retrieve relevant transcript information, and ask questions about lecture content instead of manually searching through lengthy videos.
+
+The project started as a workshop build and was extended with a React-based frontend and additional playlist-ingestion functionality.
+
+## Key Features
+
+- **YouTube Playlist Ingestion:** Load lecture content from YouTube playlists.
+- **Natural Language Q&A:** Ask questions about lecture content.
+- **Hybrid Retrieval:** Combine vector similarity search with keyword-based retrieval.
+- **Context-Aware Responses:** Generate answers using retrieved transcript context.
+- **Multiple Playlist Support:** Load and query different playlists.
+- **Live Ingestion Progress:** Receive real-time progress updates while playlists are being processed.
+- **React Frontend:** Interactive frontend for interacting with the application.
+
+## Technology Stack
+
+| Layer | Technology |
 |---|---|
-| Backend | FastAPI (Python) |
-| Embeddings | local, `sentence-transformers` (no API key) |
-| Vector store | ChromaDB (embedded, rebuilt from `data/transcripts.json` on every startup) |
-| LLM | Groq API (fast inference, swappable models) |
-| Transcripts | `youtube-transcript-api` (YouTube playlist primary; local video + Whisper as fallback) |
-| Frontend | Plain HTML/CSS/JS — no framework, no build step |
+| Frontend | React |
+| Backend | Python, FastAPI |
+| Embeddings | Sentence Transformers |
+| Vector Database | ChromaDB |
+| Retrieval | Hybrid Vector + Keyword Search |
+| LLM | Groq API |
+| Transcript Extraction | youtube-transcript-api |
 
-## Quickstart (solution/)
+## How It Works
 
-One command on a fresh machine,
-no Python required. The script installs [`uv`](https://astral.sh/uv) if missing, uv fetches
-Python 3.11, then it creates the venv, installs deps, sets up `.env`, and starts the server:
+1. The user provides a YouTube playlist.
+2. The backend extracts video transcripts.
+3. Transcript content is divided into smaller chunks.
+4. Embeddings are generated using Sentence Transformers.
+5. Embeddings and associated content are stored in ChromaDB.
+6. When a user asks a question, the retrieval system finds relevant transcript chunks using hybrid retrieval.
+7. The retrieved context is passed to the language model.
+8. The model generates an answer based on the relevant lecture content.
 
-```bash
-# macOS / Linux
-./setup.sh
+## My Contributions
 
-# Windows (PowerShell)
-.\setup.ps1
-```
+This project originated as a workshop build. I extended it by:
 
-It prompts only for your `GROQ_API_KEY`.
+- Rebuilding the frontend using React.
+- Implementing multi-playlist ingestion functionality.
+- Integrating live ingestion progress updates from the backend.
+- Extending the existing application beyond the original workshop implementation.
 
-**To use your own content instead**, 
-pass a URL — a **single video or a whole playlist** — which
-re-ingests and overwrites `transcripts.json`:
+## Installation and Setup
 
-```bash
-./setup.sh "https://www.youtube.com/watch?v=VIDEO_ID"        # one video
-./setup.sh "https://www.youtube.com/playlist?list=..."       # a playlist
-# PowerShell: .\setup.ps1 "<url>"
-```
+### Prerequisites
 
-See **[INGEST.md](INGEST.md)** for the full guide — single video vs playlist, and the exact
-steps to get past a YouTube IP-block (hotspot → browser cookies → proxy).
+- Python 3.11+
+- Node.js and npm
+- Groq API key
 
-> **YouTube may IP-block ingest.** Transcript fetching happens only at ingest time (offline,
-> one-time) — the deployed app never calls YouTube, so this never affects the running app. If you
-> hit `IpBlocked` / `HTTP 429`, you're on a throttled IP; the fix ladder (hotspot → browser
-> cookies → proxy) is in **[INGEST.md](INGEST.md)**. You only need one successful ingest — commit
-> the resulting `transcripts.json`.
-
-Flags: `--no-serve`, `--force-ingest` (PowerShell: `-NoServe`, `-ForceIngest`).
-
-Manual equivalent:
+### Backend Setup
 
 ```bash
 cd solution/backend
-python -m venv venv && source venv/bin/activate
+
+python -m venv venv
+
+# Windows
+venv\Scripts\activate
+
+# macOS/Linux
+source venv/bin/activate
+
 pip install -r requirements.txt
-cp .env.example .env   # fill in GROQ_API_KEY
-# transcripts.json already ships; to use your own playlist:
-# python -m app.ingest --playlist "<youtube playlist URL>"
+```
+
+Create a `.env` file using `.env.example` and add your API key:
+
+```env
+GROQ_API_KEY=your_api_key_here
+```
+
+Start the backend:
+
+```bash
 uvicorn app.main:app --reload
 ```
 
-Open `solution/frontend/index.html` (served by the backend at `/`) and start asking questions.
+### Frontend Setup
 
-## Deploying
+Navigate to the React frontend directory:
 
-See `solution/render.yaml` and `architecture.md` for the deploy walkthrough.
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-## Stretch goals
+Open the local URL displayed by the development server.
 
-`solution/` runs a sharper retrieval pipeline than what `starter/` teaches in the core
-build — hybrid vector+keyword search, cross-encoder reranking, diversity filtering, and an
-evaluation harness for measuring retrieval quality on your own playlist. Not part of the
-required Day 2 path; see `architecture.md` and `solution/backend/app/retrieval.py`.
+> Adjust the frontend directory and commands if your repository uses a different structure.
+
+## Future Improvements
+
+- Timestamp-based citations for answers.
+- Improved retrieval evaluation and optimization.
+- Conversation history and session management.
+- Support for additional learning materials.
+
+---
+
+**Note:** RewindAI is an extension of a workshop project, with additional features and improvements developed independently.
